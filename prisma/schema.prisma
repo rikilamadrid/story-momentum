@@ -33,8 +33,20 @@ enum TaskStatus {
   reviewed
 }
 
+model User {
+  id                        String   @id @default(cuid())
+  email                     String   @unique
+  passwordHash              String
+  anthropicApiKeyCiphertext String?
+  createdAt                 DateTime @default(now())
+
+  stories                   Story[]
+}
+
 model Story {
   id          String      @id @default(cuid())
+  userId      String
+  user        User        @relation(fields: [userId], references: [id], onDelete: Cascade)
   premise     String
   genre       String?
   arcSummary  String?

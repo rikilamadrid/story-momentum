@@ -11,10 +11,14 @@ Respond with JSON matching this exact shape:
 { "questions": string[] }
 `.trim();
 
-export async function generateClarifyingQuestions(premise: string): Promise<string[]> {
+export async function generateClarifyingQuestions(
+  premise: string,
+  apiKey: string
+): Promise<string[]> {
   const result = await callClaudeJSON<{ questions: string[] }>({
     system: QUESTIONS_SYSTEM_PROMPT,
     prompt: `PREMISE:\n${premise}`,
+    apiKey,
   });
   return result.questions;
 }
@@ -41,7 +45,8 @@ Respond with JSON matching this exact shape:
 export async function seedStoryBible(
   premise: string,
   questions: string[],
-  answers: string[]
+  answers: string[],
+  apiKey: string
 ): Promise<{
   arcSummary: string;
   genre: string | null;
@@ -51,5 +56,5 @@ export async function seedStoryBible(
   const qa = questions.map((q, i) => `Q: ${q}\nA: ${answers[i] ?? ""}`).join("\n\n");
   const prompt = `PREMISE:\n${premise}\n\nCLARIFYING Q&A:\n${qa}`;
 
-  return callClaudeJSON({ system: SEED_SYSTEM_PROMPT, prompt });
+  return callClaudeJSON({ system: SEED_SYSTEM_PROMPT, prompt, apiKey });
 }
