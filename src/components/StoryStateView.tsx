@@ -1,3 +1,8 @@
+"use client";
+
+import { useState } from "react";
+import { CharacterQuestionForm } from "./CharacterQuestionForm";
+
 type Character = {
   id: string;
   name: string;
@@ -19,16 +24,53 @@ const STATUS_COLORS: Record<Thread["status"], string> = {
   dormant: "bg-status-dormant-bg text-status-dormant-fg",
 };
 
+function toCharacterState(c: Character) {
+  return {
+    id: c.id,
+    name: c.name,
+    role: c.role,
+    traits: Array.isArray(c.traits) ? (c.traits as string[]) : [],
+    motivations: c.motivations,
+    unknownsGaps: Array.isArray(c.unknownsGaps) ? (c.unknownsGaps as string[]) : [],
+  };
+}
+
 // Deliberately minimal/functional, not a polished character-sheet editor:
 // this is what the app understands about the story, surfaced for trust and
 // as the demo centerpiece, not a hand-authored story bible.
 export function StoryStateView({
   characters,
   threads,
+  storyId,
+  onCharacterSaved,
 }: {
   characters: Character[];
   threads: Thread[];
+  storyId: string;
+  onCharacterSaved: (character: Character) => void;
 }) {
+  const [openId, setOpenId] = useState<string | null>(null);
+  const [savedMessage, setSavedMessage] = useState<{ id: string; text: string } | null>(
+    null
+  );
+
+  function handleSaved(before: Character | null, updated: Character) {
+    onCharacterSaved(updated);
+    setOpenId(null);
+    const beforeGaps = Array.isArray(before?.unknownsGaps)
+      ? (before!.unknownsGaps as unknown[]).length
+      : 0;
+    const afterGaps = Array.isArray(updated.unknownsGaps)
+      ? (updated.unknownsGaps as unknown[]).length
+      : 0;
+    const resolved = beforeGaps - afterGaps;
+    const text = resolved > 0 ? `Saved — ${resolved} gap${resolved === 1 ? "" : "s"} resolved` : "Saved";
+    setSavedMessage({ id: updated.id, text });
+    setTimeout(() => {
+      setSavedMessage((m) => (m?.id === updated.id ? null : m));
+    }, 4000);
+  }
+
   return (
     <div className="space-y-8">
       <section>
@@ -62,10 +104,47 @@ export function StoryStateView({
                     Unknown: {gaps.join("; ")}
                   </p>
                 )}
+
+                {openId === c.id ? (
+                  <CharacterQuestionForm
+                    storyId={storyId}
+                    character={toCharacterState(c)}
+                    onSuccess={(updated) => handleSaved(c, updated)}
+                    onCancel={() => setOpenId(null)}
+                  />
+                ) : (
+                  <button
+                    onClick={() => setOpenId(c.id)}
+                    className="mt-2 text-sm text-accent hover:underline"
+                  >
+                    {gaps.length > 0
+                      ? `Answer a few questions about ${c.name}`
+                      : "Add more detail"}
+                  </button>
+                )}
+                {savedMessage?.id === c.id && (
+                  <p className="mt-2 text-xs text-status-resolved-fg">{savedMessage.text}</p>
+                )}
               </div>
             );
           })}
         </div>
+
+        {openId === "new" ? (
+          <CharacterQuestionForm
+            storyId={storyId}
+            character={null}
+            onSuccess={(created) => handleSaved(null, created)}
+            onCancel={() => setOpenId(null)}
+          />
+        ) : (
+          <button
+            onClick={() => setOpenId("new")}
+            className="mt-3 text-sm text-accent hover:underline"
+          >
+            + Add a new character
+          </button>
+        )}
       </section>
 
       <section>

@@ -48,7 +48,19 @@ export default function StoryPage() {
         What the app understands about your story
       </h1>
       <p className="mb-8 text-sm text-muted">{story.premise}</p>
-      <StoryStateView characters={story.characters} threads={story.threads} />
+      <StoryStateView
+        characters={story.characters}
+        threads={story.threads}
+        storyId={story.id}
+        onCharacterSaved={(character: { id: string }) => {
+          setStory((prev: { characters: { id: string }[] } & Record<string, unknown>) => {
+            const characters = prev.characters.some((c) => c.id === character.id)
+              ? prev.characters.map((c) => (c.id === character.id ? character : c))
+              : [...prev.characters, character];
+            return { ...prev, characters };
+          });
+        }}
+      />
     </main>
   );
 }

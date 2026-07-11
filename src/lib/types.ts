@@ -51,3 +51,20 @@ export type GeneratedFeedback = {
   craftQuestions: string[];
   forwardPrompt: string;
 };
+
+export type CharacterQuestionField = "role" | "trait" | "motivation";
+
+export type CharacterQuestion = {
+  id: string;
+  prompt: string;
+  field: CharacterQuestionField;
+  // Present when this question resolves a specific unknownsGaps entry;
+  // the exact gap text, so the server can remove that entry on submit.
+  gapText?: string;
+};
+
+export type CharacterAnswer = {
+  field: CharacterQuestionField;
+  value: string;
+  gapText?: string;
+};

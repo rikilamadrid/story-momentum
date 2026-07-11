@@ -10,6 +10,13 @@ and this project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.ht
 ### Added
 
 - Initial project setup.
+- Guided character trait builder on `/story`: each character card gets an
+  "Answer a few questions" (or "Add more detail") action that opens an inline
+  form with 2-4 questions templated from the character's `unknownsGaps`
+  (falling back to `traits`/`motivations`), backed by a new
+  `PATCH /api/characters/[id]` and `POST /api/characters` (for adding a new
+  character from the same form). Answers update traits/motivations and clear
+  resolved gaps in place, with a "Saved" confirmation, no page reload.
 - Warm editorial visual refresh: light/dark CSS token system (`--color-bg`,
   `--color-surface`, `--color-ink`, `--color-muted`, `--color-accent`,
   `--color-border`, `--radius-card`, `--shadow-card`), Cormorant Garamond
