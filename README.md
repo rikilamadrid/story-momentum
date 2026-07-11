@@ -14,7 +14,7 @@ pnpm dev
 bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open [http://localhost:3007](http://localhost:3007) with your browser to see the result.
 
 You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
 
@@ -29,8 +29,36 @@ To learn more about Next.js, take a look at the following resources:
 
 You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
 
-## Deploy on Vercel
+## Deployment
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+The app is deployed to [Vercel](https://vercel.com), backed by a [Prisma Postgres](https://www.prisma.io/postgres) database.
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+### Required environment variables
+
+Set these in the Vercel project's Environment Variables settings (Production
+scope). Do not commit real values — see `.env.example` for the documented
+shape of each.
+
+| Variable | Description |
+| --- | --- |
+| `DATABASE_URL` | Postgres connection string from the Prisma Postgres database (Prisma Console > your database > Connect). |
+| `ANTHROPIC_API_KEY` | Server-side Anthropic API key used by `src/lib/llm/client.ts` for feedback/extraction calls. Never exposed to the client. |
+
+### First-time setup
+
+1. Create a Prisma Postgres database (via [Prisma Console](https://console.prisma.io) or `npx prisma init --db`) and copy its connection string.
+2. Import this repo into a new Vercel project (vercel.com > Add New > Project > select this GitHub repo).
+3. In the Vercel project's Environment Variables, add `DATABASE_URL` and `ANTHROPIC_API_KEY` for the Production environment.
+4. `npm install` runs a `postinstall` hook (`prisma generate`) automatically on every Vercel build, so the Prisma client is always regenerated from the committed schema — nothing under `src/generated/` is relied on as a build artifact.
+5. Apply the schema to the production database once, before the first deploy serves traffic:
+
+   ```bash
+   DATABASE_URL="<production connection string>" npx prisma migrate deploy
+   ```
+
+   Run this from your local machine (or Vercel's deploy step) pointed at the production `DATABASE_URL`. `prisma migrate deploy` only applies pending migrations from `prisma/migrations/` — it does not generate new ones and is safe to re-run.
+6. Deploy (Vercel deploys automatically on push to the connected branch, or run `vercel --prod` from the CLI).
+
+### Redeploying after schema changes
+
+Whenever `prisma/schema.prisma` changes and a new migration is added under `prisma/migrations/`, run `npx prisma migrate deploy` against the production `DATABASE_URL` before or as part of the deploy that ships the code depending on it.

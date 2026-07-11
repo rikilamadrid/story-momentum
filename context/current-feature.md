@@ -28,13 +28,24 @@ Current state:
 
 ## Up next
 
-- `[Next feature or maintenance slice]`
+- `v2-06-auth-byo-api-key` — user accounts + per-user private stories +
+  bring-your-own Anthropic key. Raised 2026-07-10 after realizing the app
+  has zero auth (`stories/current` route is single-user by design) and is
+  now reachable at a public URL. Spec at
+  `context/features/v2-06-auth-byo-api-key.md`. Do this before sharing the
+  live link widely.
+- `v2-01-visual-refresh`
+- `v2-02-story-progress-dashboard`
+- `v2-03-character-trait-builder`
+- `v2-04-micro-motion-feedback-states`
+- `v2-05-multi-story-support`
 
 ---
 
 ## Recently landed
 
-- `[Most recent shipped feature, with optional branch or commit note]`
+- Deploy MVP to Production (`chore/v2-deploy-mvp`, 2026-07-10) — see
+  `context/history.md` for details.
 
 ---
 
