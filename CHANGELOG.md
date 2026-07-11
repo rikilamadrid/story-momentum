@@ -10,6 +10,13 @@ and this project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.ht
 ### Added
 
 - Initial project setup.
+- Story Progress Dashboard: `/` now shows a "Recent entries" list (last 3,
+  date + truncated snippet), an "Open threads" summary (count + up to 3
+  descriptions), and a one-line preview of today's task target
+  (`gapTargeted`), each with an empty-state message and a "See all" link to
+  `/story`. `GET /api/stories/current` now selects only the entry fields the
+  dashboard needs and truncates `rawText` server-side instead of shipping
+  full entry text.
 - Guided character trait builder on `/story`: each character card gets an
   "Answer a few questions" (or "Add more detail") action that opens an inline
   form with 2-4 questions templated from the character's `unknownsGaps`

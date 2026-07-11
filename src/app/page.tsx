@@ -4,9 +4,30 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { StreakBadge } from "@/components/StreakBadge";
 
+type RecentEntry = {
+  id: string;
+  dayNumber: number;
+  createdAt: string;
+  rawText: string;
+};
+
+type TaskPreview = {
+  id: string;
+  gapTargeted: string;
+} | null;
+
+type DashboardStory = {
+  id: string;
+  premise: string;
+  arcSummary?: string | null;
+  entries: RecentEntry[];
+  threads: { id: string; description: string; status: string }[];
+};
+
 export default function DashboardPage() {
-  const [story, setStory] = useState<any>(null);
+  const [story, setStory] = useState<DashboardStory | null>(null);
   const [loading, setLoading] = useState(true);
+  const [taskPreview, setTaskPreview] = useState<TaskPreview>(null);
 
   useEffect(() => {
     fetch("/api/stories/current")
@@ -14,6 +35,11 @@ export default function DashboardPage() {
       .then((data) => {
         setStory(data.story);
         setLoading(false);
+        if (data.story) {
+          fetch(`/api/tasks/today?storyId=${data.story.id}`)
+            .then((r) => r.json())
+            .then((taskData) => setTaskPreview(taskData.task));
+        }
       });
   }, []);
 
@@ -44,7 +70,9 @@ export default function DashboardPage() {
     );
   }
 
-  const entryDates = story.entries.map((e: { createdAt: string }) => new Date(e.createdAt));
+  const entryDates = story.entries.map((e) => new Date(e.createdAt));
+  const recentEntries = story.entries.slice(0, 3);
+  const openThreads = story.threads.filter((t) => t.status === "open");
 
   return (
     <main className="mx-auto max-w-2xl px-6 py-12">
@@ -78,6 +106,66 @@ export default function DashboardPage() {
         >
           View story state
         </Link>
+      </div>
+
+      {taskPreview && (
+        <div className="mb-8 rounded-card border border-border bg-surface p-6 shadow-card">
+          <h2 className="mb-1 text-xs font-semibold uppercase tracking-wide text-muted">
+            Today&apos;s task targets
+          </h2>
+          <p className="text-sm text-ink">{taskPreview.gapTargeted}</p>
+        </div>
+      )}
+
+      <div className="mb-8 rounded-card border border-border bg-surface p-6 shadow-card">
+        <div className="mb-3 flex items-center justify-between">
+          <h2 className="text-xs font-semibold uppercase tracking-wide text-muted">
+            Recent entries
+          </h2>
+          <Link href="/story" className="text-xs text-muted hover:underline">
+            See all
+          </Link>
+        </div>
+        {recentEntries.length === 0 ? (
+          <p className="text-sm text-muted">No entries yet.</p>
+        ) : (
+          <ul className="space-y-3">
+            {recentEntries.map((entry) => (
+              <li key={entry.id}>
+                <p className="text-xs text-muted">
+                  {new Date(entry.createdAt).toLocaleDateString()}
+                </p>
+                <p className="text-sm text-ink">{entry.rawText}</p>
+              </li>
+            ))}
+          </ul>
+        )}
+      </div>
+
+      <div className="mb-8 rounded-card border border-border bg-surface p-6 shadow-card">
+        <div className="mb-3 flex items-center justify-between">
+          <h2 className="text-xs font-semibold uppercase tracking-wide text-muted">
+            Open threads
+          </h2>
+          <Link href="/story" className="text-xs text-muted hover:underline">
+            See all
+          </Link>
+        </div>
+        {openThreads.length === 0 ? (
+          <p className="text-sm text-muted">No open threads.</p>
+        ) : (
+          <>
+            <p className="mb-2 text-sm text-ink">
+              {openThreads.length} open{" "}
+              {openThreads.length === 1 ? "thread" : "threads"}
+            </p>
+            <ul className="list-inside list-disc space-y-1 text-sm text-muted">
+              {openThreads.slice(0, 3).map((thread) => (
+                <li key={thread.id}>{thread.description}</li>
+              ))}
+            </ul>
+          </>
+        )}
       </div>
 
       <p className="text-sm text-muted">
