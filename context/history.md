@@ -5,6 +5,26 @@ what is active now, and summarize shipped work here after it lands.
 
 ## Completed work
 
+### 2026-07-10 — Story Progress Dashboard (`feature/v2-story-progress-dashboard`)
+
+- `GET /api/stories/current` now selects only the entry fields the dashboard
+  needs (`id`, `dayNumber`, `createdAt`, `rawText`) and truncates `rawText`
+  to 200 chars server-side, instead of shipping full entry text over the
+  wire.
+- `/` (`src/app/page.tsx`) gained three new sections: "Recent entries" (last
+  3, date + truncated snippet, with an empty state), "Open threads" (count +
+  up to 3 descriptions filtered from `story.threads` by `status === "open"`,
+  with an empty state), and a one-line preview of today's task target
+  (`gapTargeted`) fetched via the existing `/api/tasks/today` GET — no new
+  task is created just by loading the dashboard.
+- Replaced the page's `any`-typed story state with real `DashboardStory` /
+  `RecentEntry` / `TaskPreview` types, incidentally fixing a pre-existing
+  lint error on this file.
+- `npm run lint` / `npm run build` both pass; remaining lint errors are the
+  same pre-existing, unrelated ones (`.claude/skills/**` require-imports,
+  `src/app/story/page.tsx` `any` usage) confirmed present on `main` before
+  this branch via `git stash` comparison.
+
 ### 2026-07-10 — Deploy MVP to Production (`chore/v2-deploy-mvp`)
 
 - Repo-side deploy prep shipped: `postinstall: prisma generate` in
