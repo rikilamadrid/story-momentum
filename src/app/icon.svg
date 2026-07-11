@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#d9772e" />
+      <stop offset="100%" stop-color="#9a4a08" />
+    </linearGradient>
+  </defs>
+
+  <rect width="64" height="64" rx="16" fill="url(#bg)" />
+
+  <!-- single bold flame silhouette: momentum/streak, reads clearly at 16px -->
+  <path
+    d="M32 10
+       C 22 22, 18 30, 20 39
+       C 21.5 47, 27.5 52, 32 52
+       C 36.5 52, 42.5 47, 44 39
+       C 46 29, 39 23, 38 19
+       C 38.5 24, 35.5 26, 34.5 24.5
+       C 36.5 18, 34.5 13.5, 32 10 Z"
+    fill="#fff4e6"
+  />
+</svg>

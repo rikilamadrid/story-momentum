@@ -28,5 +28,11 @@ export async function proxy(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/((?!api|_next/static|_next/image|.*\\.png$).*)"],
+  // Excludes API routes (they do their own auth + return JSON, not a
+  // redirect), Next internals, and static icon/image assets — favicons in
+  // particular must be reachable with no session or browsers silently fail
+  // to render them for signed-out visitors.
+  matcher: [
+    "/((?!api|_next/static|_next/image|favicon.ico|icon.svg|apple-icon.png|.*\\.png$|.*\\.svg$).*)",
+  ],
 };

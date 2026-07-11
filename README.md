@@ -42,13 +42,18 @@ shape of each.
 | Variable | Description |
 | --- | --- |
 | `DATABASE_URL` | Postgres connection string from the Prisma Postgres database (Prisma Console > your database > Connect). |
-| `ANTHROPIC_API_KEY` | Server-side Anthropic API key used by `src/lib/llm/client.ts` for feedback/extraction calls. Never exposed to the client. |
+| `SESSION_SECRET` | Signs session cookies (jose). Generate with `openssl rand -base64 32`. Required for signup/login — without it, `createSession()` throws and auth requests fail. |
+| `API_KEY_ENCRYPTION_SECRET` | AES-256-GCM key used to encrypt each user's stored Anthropic API key at rest. Generate with `openssl rand -base64 32`. |
+
+`ANTHROPIC_API_KEY` is no longer used at request time — every user supplies
+their own Anthropic API key via Settings (see `context/features/v2-06-auth-byo-api-key.md`).
+You don't need to set it in Vercel.
 
 ### First-time setup
 
 1. Create a Prisma Postgres database (via [Prisma Console](https://console.prisma.io) or `npx prisma init --db`) and copy its connection string.
 2. Import this repo into a new Vercel project (vercel.com > Add New > Project > select this GitHub repo).
-3. In the Vercel project's Environment Variables, add `DATABASE_URL` and `ANTHROPIC_API_KEY` for the Production environment.
+3. In the Vercel project's Environment Variables, add `DATABASE_URL`, `SESSION_SECRET`, and `API_KEY_ENCRYPTION_SECRET` for the Production environment.
 4. `npm install` runs a `postinstall` hook (`prisma generate`) automatically on every Vercel build, so the Prisma client is always regenerated from the committed schema — nothing under `src/generated/` is relied on as a build artifact.
 5. Apply the schema to the production database once, before the first deploy serves traffic:
 
