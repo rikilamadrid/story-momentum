@@ -12,9 +12,11 @@ export default function OnboardingPage() {
   const [questions, setQuestions] = useState<string[]>([]);
   const [answers, setAnswers] = useState<string[]>([]);
   const [error, setError] = useState<string | null>(null);
+  const [loadingLabel, setLoadingLabel] = useState("");
 
   async function handlePremiseSubmit() {
     if (!premise.trim()) return;
+    setLoadingLabel("Generating your story questions...");
     setStep("loading");
     setError(null);
     try {
@@ -35,6 +37,7 @@ export default function OnboardingPage() {
   }
 
   async function handleAnswersSubmit() {
+    setLoadingLabel("Setting up your story...");
     setStep("loading");
     setError(null);
     try {
@@ -108,7 +111,16 @@ export default function OnboardingPage() {
         </div>
       )}
 
-      {step === "loading" && <p className="text-sm text-muted">Thinking...</p>}
+      {step === "loading" && (
+        <div
+          className="motion-fade-in flex items-center gap-3 text-sm text-muted"
+          role="status"
+          aria-live="polite"
+        >
+          <span className="motion-spinner" aria-hidden="true" />
+          <span>{loadingLabel}</span>
+        </div>
+      )}
     </main>
   );
 }

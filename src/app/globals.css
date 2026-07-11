@@ -77,6 +77,19 @@ body {
   transition: opacity 180ms ease, transform 180ms ease;
 }
 
+.motion-spinner {
+  width: 1rem;
+  height: 1rem;
+  border-radius: 9999px;
+  border: 2px solid color-mix(in srgb, currentColor 25%, transparent);
+  border-top-color: currentColor;
+  animation: spin 700ms linear infinite;
+}
+
+.motion-success {
+  animation: success-flash 1400ms ease-out both;
+}
+
 @keyframes card-in {
   from {
     opacity: 0;
@@ -97,10 +110,37 @@ body {
   }
 }
 
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes success-flash {
+  0% {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+  12% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  75% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .motion-card-in,
   .motion-fade-in,
-  .motion-submit {
+  .motion-submit,
+  .motion-spinner,
+  .motion-success {
     animation: none;
     transition: none;
   }

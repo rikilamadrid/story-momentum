@@ -29,6 +29,13 @@ and this project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.ht
   `--color-border`, `--radius-card`, `--shadow-card`), Cormorant Garamond
   display font for page headings, and reduced-motion-aware transitions for
   the task card, submit button, and feedback reveal on `/write`.
+- Micro-motion and feedback polish: `/onboarding` now shows distinct,
+  specific loading copy for question-generation vs. story-seeding, each with
+  a CSS-only spinner; the `/write` submit button shows a spinner alongside
+  "Reviewing your draft..."; and a brief success acknowledgment now fades in
+  (and back out) alongside the feedback panel after a successful submit. All
+  new motion respects `prefers-reduced-motion`; error states remain
+  immediate with the draft text preserved.
 
 ### Changed
 
