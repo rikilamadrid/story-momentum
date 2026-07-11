@@ -5,6 +5,59 @@ what is active now, and summarize shipped work here after it lands.
 
 ## Completed work
 
+### 2026-07-11 — User Accounts, Auth, and Bring-Your-Own Anthropic Key (`feature/v2-06-auth-byo-api-key`)
+
+- Added a `User` model (`prisma/schema.prisma`) and `Story.userId` (required,
+  cascade delete). The migration truncates all pre-existing MVP data
+  (`Story`/`Character`/`Task`/`Entry`/`Feedback`) rather than backfilling an
+  owner — confirmed with the user, since the MVP predates any ownership
+  concept and had no real users yet.
+- Custom session auth, not Auth.js/NextAuth: `src/lib/auth/session.ts` signs
+  a 7-day JWT session cookie with `jose`; `src/lib/auth/password.ts` hashes
+  with `bcryptjs`. Chose custom over a library because this Next.js version
+  (16.2.10) renamed `middleware.ts` to `proxy.ts`
+  (`node_modules/next/dist/docs/01-app/01-getting-started/16-proxy.md`,
+  per `AGENTS.md`'s instruction to read the docs before writing auth code),
+  and most auth libraries' middleware integration assumes the old
+  convention — the official Next.js authentication guide's own recipe
+  (jose + bcrypt + a DAL + optimistic `proxy.ts` checks) was the safer fit.
+- `src/proxy.ts` does optimistic (cookie-only, no DB) redirects: signed-out
+  visitors hitting any non-public route are sent to `/login`; signed-in
+  visitors hitting `/login`/`/signup` are sent to `/`. `src/lib/auth/dal.ts`
+  does the real per-request checks (`requireSession` for pages,
+  `getUserId` for Route Handlers, `verifyStoryOwnership` /
+  `verifyCharacterOwnership` for cross-user access checks) — every route
+  under `src/app/api/**` now scopes its Prisma queries by the authenticated
+  user and 403s on an id that belongs to someone else.
+- Every user brings their own Anthropic API key — **no shared operator-wide
+  fallback**, confirmed with the user. `src/lib/auth/apiKeyCrypto.ts`
+  encrypts it at rest with AES-256-GCM (`API_KEY_ENCRYPTION_SECRET`); the
+  Settings page (`src/app/settings/page.tsx`,
+  `src/components/ApiKeyForm.tsx`) only ever shows a masked form after
+  saving. `src/lib/llm/client.ts` and its five callers
+  (`extraction.ts`/`feedback.ts`/`onboarding.ts`/`taskGeneration.ts`) now
+  take `apiKey` as a required param instead of reading
+  `process.env.ANTHROPIC_API_KEY` at module load; routes that need an LLM
+  call return `402 { error: "missing_api_key" }` when the user hasn't added
+  one, and `/onboarding` + `/write` surface that as a "add your key in
+  Settings" message instead of a generic error.
+- Added `src/app/login`, `src/app/signup` (shared `AuthForm` client
+  component, Server Actions in `src/app/actions/auth.ts` using
+  `useActionState` + Zod validation), and an `AccountNav` server component
+  in the root layout (email + Settings + sign out) — display-only, not a
+  security boundary (proxy + DAL already gate access).
+- Verified with a real two-account Playwright run against the dev server
+  (added `playwright` to devDependencies): signup redirects to dashboard;
+  onboarding is blocked with a missing-API-key message before any key is
+  set; a saved key shows masked, never in plaintext; a second account sees
+  none of the first account's story/key data; an unauthenticated visitor
+  hitting `/write` is redirected to `/login`; sign-out revokes dashboard
+  access. Also verified directly: password hashing, session JWT
+  round-trip + tamper rejection, and API-key AES-GCM round-trip.
+- `npm run build` / `npm run lint` pass; same pre-existing lint errors as
+  prior features (`.claude/skills/**` require-imports,
+  `src/app/story/page.tsx` `any` usage), unrelated to this change.
+
 ### 2026-07-11 — Micro-Motion & Feedback States Polish (`feature/v2-micro-motion-feedback-states`)
 
 - Onboarding's two async waits now have distinct, honest copy —

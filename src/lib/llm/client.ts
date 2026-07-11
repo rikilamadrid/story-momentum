@@ -1,18 +1,21 @@
 import Anthropic from "@anthropic-ai/sdk";
 
-const anthropic = new Anthropic({ apiKey: process.env.ANTHROPIC_API_KEY });
-
 // Sonnet for reasoning-heavy steps (extraction, gap detection); callers pass
 // a cheaper model id for lighter steps if they want to save on API cost.
 export const DEFAULT_MODEL = "claude-sonnet-5";
 
+// Every user brings their own Anthropic API key (see src/lib/auth) — there
+// is no shared operator-wide key, so the client is constructed per call
+// rather than once at module load.
 export async function callClaudeJSON<T>(params: {
   system: string;
   prompt: string;
+  apiKey: string;
   model?: string;
   maxTokens?: number;
 }): Promise<T> {
-  const { system, prompt, model = DEFAULT_MODEL, maxTokens = 2048 } = params;
+  const { system, prompt, apiKey, model = DEFAULT_MODEL, maxTokens = 2048 } = params;
+  const anthropic = new Anthropic({ apiKey });
 
   const response = await anthropic.messages.create({
     model,

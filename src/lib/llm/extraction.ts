@@ -32,7 +32,8 @@ Respond with JSON matching this exact shape:
 
 export async function extractStoryUpdates(
   storyBible: StoryBible,
-  entryText: string
+  entryText: string,
+  apiKey: string
 ): Promise<ExtractionResult> {
   const prompt = `
 EXISTING STORY STATE:
@@ -52,7 +53,7 @@ ${entryText}
 """
 `.trim();
 
-  return callClaudeJSON<ExtractionResult>({ system: SYSTEM_PROMPT, prompt });
+  return callClaudeJSON<ExtractionResult>({ system: SYSTEM_PROMPT, prompt, apiKey });
 }
 
 /**

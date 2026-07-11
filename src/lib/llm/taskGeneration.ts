@@ -26,7 +26,8 @@ Respond with JSON matching this exact shape:
 export async function generateTask(
   storyBible: StoryBible,
   gap: Gap,
-  type: TaskType
+  type: TaskType,
+  apiKey: string
 ): Promise<GeneratedTask> {
   const prompt = `
 STORY STATE:
@@ -45,6 +46,7 @@ TASK TYPE: ${type}
   const result = await callClaudeJSON<{ promptText: string; targetWordCount: number }>({
     system: SYSTEM_PROMPT,
     prompt,
+    apiKey,
   });
 
   return {

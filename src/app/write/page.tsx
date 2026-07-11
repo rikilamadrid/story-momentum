@@ -19,6 +19,8 @@ type Feedback = {
   forwardPrompt: string;
 };
 
+const MISSING_API_KEY = "missing_api_key";
+
 export default function WritePage() {
   const [storyId, setStoryId] = useState<string | null>(null);
   const [task, setTask] = useState<Task | null>(null);
@@ -28,6 +30,7 @@ export default function WritePage() {
   const [feedback, setFeedback] = useState<Feedback | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [justSubmitted, setJustSubmitted] = useState(false);
+  const [blockedOnApiKey, setBlockedOnApiKey] = useState(false);
 
   useEffect(() => {
     async function init() {
@@ -52,8 +55,12 @@ export default function WritePage() {
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ storyId: story.id, type: "full_scene" }),
         });
-        const { task: newTask } = await created.json();
-        setTask(newTask);
+        if (created.status === 402) {
+          setBlockedOnApiKey(true);
+        } else {
+          const { task: newTask } = await created.json();
+          setTask(newTask);
+        }
       }
       setLoading(false);
     }
@@ -68,8 +75,12 @@ export default function WritePage() {
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ storyId, type: "micro_task" }),
     });
-    const { task: newTask } = await res.json();
-    setTask(newTask);
+    if (res.status === 402) {
+      setBlockedOnApiKey(true);
+    } else {
+      const { task: newTask } = await res.json();
+      setTask(newTask);
+    }
     setLoading(false);
   }
 
@@ -83,13 +94,20 @@ export default function WritePage() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ storyId, taskId: task.id, rawText: text }),
       });
+      if (res.status === 402) {
+        throw new Error(MISSING_API_KEY);
+      }
       if (!res.ok) throw new Error("Submit failed");
       const data = await res.json();
       setFeedback(data.entry.feedback);
       setJustSubmitted(true);
       setTimeout(() => setJustSubmitted(false), 1400);
-    } catch {
-      setError("Something went wrong submitting your entry. Try again.");
+    } catch (e) {
+      setError(
+        e instanceof Error && e.message === MISSING_API_KEY
+          ? MISSING_API_KEY
+          : "Something went wrong submitting your entry. Try again."
+      );
     } finally {
       setSubmitting(false);
     }
@@ -99,6 +117,22 @@ export default function WritePage() {
     return (
       <main className="mx-auto max-w-2xl px-6 py-12">
         <p className="text-sm text-muted">Loading...</p>
+      </main>
+    );
+  }
+
+  if (blockedOnApiKey) {
+    return (
+      <main className="mx-auto max-w-2xl px-6 py-12 text-center">
+        <p className="mb-4 text-muted">
+          Add your Anthropic API key to generate today&apos;s task.
+        </p>
+        <Link
+          href="/settings"
+          className="rounded-card bg-accent px-5 py-2.5 text-sm font-medium text-accent-foreground"
+        >
+          Go to Settings
+        </Link>
       </main>
     );
   }
@@ -136,7 +170,17 @@ export default function WritePage() {
             <TaskCard task={task} />
           </div>
           <Editor value={text} onChange={setText} placeholder="Write here..." />
-          {error && <p className="text-sm text-red-600">{error}</p>}
+          {error === MISSING_API_KEY ? (
+            <p className="text-sm text-red-600">
+              Add your Anthropic API key in{" "}
+              <Link href="/settings" className="underline">
+                Settings
+              </Link>{" "}
+              to submit this entry.
+            </p>
+          ) : (
+            error && <p className="text-sm text-red-600">{error}</p>
+          )}
           <button
             onClick={handleSubmit}
             disabled={submitting || !text.trim()}

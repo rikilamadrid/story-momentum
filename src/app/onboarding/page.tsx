@@ -2,8 +2,17 @@
 
 import { useRouter } from "next/navigation";
 import { useState } from "react";
+import Link from "next/link";
 
 type Step = "premise" | "questions" | "loading";
+
+const MISSING_API_KEY = "missing_api_key";
+
+async function errorMessageFor(res: Response, fallback: string): Promise<string> {
+  const data = await res.json().catch(() => null);
+  if (data?.error === MISSING_API_KEY) return MISSING_API_KEY;
+  return fallback;
+}
 
 export default function OnboardingPage() {
   const router = useRouter();
@@ -25,13 +34,19 @@ export default function OnboardingPage() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ premise }),
       });
-      if (!res.ok) throw new Error("Failed to generate questions");
+      if (!res.ok) {
+        throw new Error(await errorMessageFor(res, "Failed to generate questions"));
+      }
       const data = await res.json();
       setQuestions(data.questions);
       setAnswers(new Array(data.questions.length).fill(""));
       setStep("questions");
-    } catch {
-      setError("Something went wrong generating questions. Try again.");
+    } catch (e) {
+      setError(
+        e instanceof Error && e.message === MISSING_API_KEY
+          ? MISSING_API_KEY
+          : "Something went wrong generating questions. Try again."
+      );
       setStep("premise");
     }
   }
@@ -46,12 +61,18 @@ export default function OnboardingPage() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ premise, questions, answers }),
       });
-      if (!res.ok) throw new Error("Failed to seed story");
+      if (!res.ok) {
+        throw new Error(await errorMessageFor(res, "Failed to seed story"));
+      }
       await res.json();
       router.push("/");
       router.refresh();
-    } catch {
-      setError("Something went wrong seeding your story. Try again.");
+    } catch (e) {
+      setError(
+        e instanceof Error && e.message === MISSING_API_KEY
+          ? MISSING_API_KEY
+          : "Something went wrong seeding your story. Try again."
+      );
       setStep("questions");
     }
   }
@@ -65,7 +86,17 @@ export default function OnboardingPage() {
         Give a rough premise — a sentence or two is enough. You&apos;ll refine it as you write.
       </p>
 
-      {error && <p className="mb-4 text-sm text-red-600">{error}</p>}
+      {error === MISSING_API_KEY ? (
+        <p className="mb-4 text-sm text-red-600">
+          Add your Anthropic API key in{" "}
+          <Link href="/settings" className="underline">
+            Settings
+          </Link>{" "}
+          to use this feature.
+        </p>
+      ) : (
+        error && <p className="mb-4 text-sm text-red-600">{error}</p>
+      )}
 
       {step === "premise" && (
         <div className="space-y-4 motion-fade-in">

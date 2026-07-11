@@ -27,7 +27,8 @@ Respond with JSON matching this exact shape:
 export async function generateFeedback(
   storyBible: StoryBible,
   entryText: string,
-  extraction: ExtractionResult
+  extraction: ExtractionResult,
+  apiKey: string
 ): Promise<GeneratedFeedback> {
   const prompt = `
 STORY STATE (after this entry):
@@ -46,5 +47,5 @@ ${entryText}
 """
 `.trim();
 
-  return callClaudeJSON<GeneratedFeedback>({ system: SYSTEM_PROMPT, prompt });
+  return callClaudeJSON<GeneratedFeedback>({ system: SYSTEM_PROMPT, prompt, apiKey });
 }
