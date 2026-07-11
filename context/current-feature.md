@@ -29,7 +29,6 @@ Current state:
 ## Up next
 
 - `v2-02-story-progress-dashboard`
-- `v2-03-character-trait-builder`
 - `v2-04-micro-motion-feedback-states`
 - `v2-05-multi-story-support`
 - `v2-06-auth-byo-api-key` — user accounts + per-user private stories +
@@ -41,14 +40,14 @@ Current state:
 
 ## Recently landed
 
+- Character Trait Builder (`feature/v2-character-trait-builder`, 2026-07-10) —
+  see `context/history.md` for details.
 - V2 Visual Refresh (`feature/v2-visual-refresh`, 2026-07-10) — see
   `context/history.md` for details.
 - Deploy MVP to Production (`chore/v2-deploy-mvp`, 2026-07-10) — see
   `context/history.md` for details.
 
 ---
-
-## Notes
 
 - Keep this file current before implementation starts.
 - Update it again after merge so it reflects reality on `main`.

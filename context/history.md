@@ -51,6 +51,30 @@ what is active now, and summarize shipped work here after it lands.
   of all four routes in light, dark, and mobile (375px) viewports against
   the live dev server with real story data.
 
+### 2026-07-10 — Character Trait Builder (`feature/v2-character-trait-builder`)
+
+- Added an inline, per-character question flow on `/story`: each character
+  card gets an "Answer a few questions about {name}" action (or "Add more
+  detail" once fully filled in), plus a "+ Add a new character" action at
+  the bottom of the Characters section — both open the same
+  `CharacterQuestionForm`, no modal.
+- Questions are templated locally (no LLM call) in
+  `src/lib/characterQuestions.ts`: existing `unknownsGaps` map 1:1 to
+  questions first (classified as trait vs. motivation by keyword), falling
+  back to generic trait/motivation prompts once gaps are resolved; a new
+  character gets role/want/trait starter questions.
+- Answers are stored close to verbatim (no rewrite) via a new
+  `PATCH /api/characters/[id]` (update) and `POST /api/characters` (create),
+  one round trip per submit; resolved gaps are removed from `unknownsGaps`
+  and a "Saved — N gap(s) resolved" confirmation shows in place, no reload.
+- Verified end-to-end against the live dev server and its real database:
+  called both routes directly, confirmed traits appended/gaps cleared and a
+  new character created correctly, then reverted/deleted that test data
+  before finishing so the dev database was left exactly as found.
+- `npm run lint` / `npm run build` both pass (aside from pre-existing,
+  unrelated `any` usages on `main` that were left untouched as out of
+  scope).
+
 ## Notes
 
 - Keep entries concise but useful.
