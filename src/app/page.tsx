@@ -1,65 +1,90 @@
-import Image from "next/image";
+"use client";
 
-export default function Home() {
-  return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the page.tsx file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
-        </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={16}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
+import { useEffect, useState } from "react";
+import Link from "next/link";
+import { StreakBadge } from "@/components/StreakBadge";
+
+export default function DashboardPage() {
+  const [story, setStory] = useState<any>(null);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    fetch("/api/stories/current")
+      .then((r) => r.json())
+      .then((data) => {
+        setStory(data.story);
+        setLoading(false);
+      });
+  }, []);
+
+  if (loading) {
+    return (
+      <main className="mx-auto max-w-2xl px-6 py-12">
+        <p className="text-sm text-neutral-500">Loading...</p>
       </main>
-    </div>
+    );
+  }
+
+  if (!story) {
+    return (
+      <main className="mx-auto flex min-h-screen max-w-xl flex-col items-center justify-center px-6 text-center">
+        <h1 className="mb-2 text-2xl font-semibold text-neutral-900 dark:text-neutral-100">
+          Story Momentum
+        </h1>
+        <p className="mb-8 text-sm text-neutral-500 dark:text-neutral-400">
+          Turn a vague story idea into daily writing momentum.
+        </p>
+        <Link
+          href="/onboarding"
+          className="rounded-xl bg-neutral-900 px-5 py-2.5 text-sm font-medium text-white dark:bg-white dark:text-neutral-900"
+        >
+          Start a story
+        </Link>
+      </main>
+    );
+  }
+
+  const entryDates = story.entries.map((e: { createdAt: string }) => new Date(e.createdAt));
+
+  return (
+    <main className="mx-auto max-w-2xl px-6 py-12">
+      <div className="mb-8 flex items-center justify-between">
+        <h1 className="text-2xl font-semibold text-neutral-900 dark:text-neutral-100">
+          Story Momentum
+        </h1>
+        <StreakBadge entryDates={entryDates} />
+      </div>
+
+      <div className="mb-8 rounded-2xl border border-black/10 bg-white p-6 dark:border-white/10 dark:bg-neutral-900">
+        <h2 className="mb-1 text-xs font-semibold uppercase tracking-wide text-neutral-500 dark:text-neutral-400">
+          Your premise
+        </h2>
+        <p className="text-neutral-800 dark:text-neutral-200">{story.premise}</p>
+        {story.arcSummary && (
+          <p className="mt-3 text-sm text-neutral-500 dark:text-neutral-400">
+            {story.arcSummary}
+          </p>
+        )}
+      </div>
+
+      <div className="mb-8 flex gap-3">
+        <Link
+          href="/write"
+          className="flex-1 rounded-xl bg-neutral-900 px-5 py-3 text-center text-sm font-medium text-white dark:bg-white dark:text-neutral-900"
+        >
+          Write today&apos;s page
+        </Link>
+        <Link
+          href="/story"
+          className="flex-1 rounded-xl border border-black/10 px-5 py-3 text-center text-sm font-medium text-neutral-700 dark:border-white/10 dark:text-neutral-300"
+        >
+          View story state
+        </Link>
+      </div>
+
+      <p className="text-sm text-neutral-500 dark:text-neutral-400">
+        {story.entries.length} {story.entries.length === 1 ? "entry" : "entries"} so far
+      </p>
+    </main>
   );
 }

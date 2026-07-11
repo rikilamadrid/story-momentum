@@ -1,0 +1,108 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum StoryStatus {
+  active
+  paused
+  completed
+}
+
+enum ThreadStatus {
+  open
+  resolved
+  dormant
+}
+
+enum TaskType {
+  full_scene
+  micro_task
+}
+
+enum TaskStatus {
+  assigned
+  submitted
+  reviewed
+}
+
+model Story {
+  id          String      @id @default(cuid())
+  premise     String
+  genre       String?
+  arcSummary  String?
+  status      StoryStatus @default(active)
+  createdAt   DateTime    @default(now())
+
+  characters  Character[]
+  threads     PlotThread[]
+  entries     Entry[]
+  tasks       Task[]
+}
+
+model Character {
+  id            String   @id @default(cuid())
+  storyId       String
+  story         Story    @relation(fields: [storyId], references: [id])
+  name          String
+  role          String?
+  traits        Json     @default("[]")
+  motivations   String?
+  unknownsGaps  Json     @default("[]")
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+}
+
+model PlotThread {
+  id          String       @id @default(cuid())
+  storyId     String
+  story       Story        @relation(fields: [storyId], references: [id])
+  description String
+  status      ThreadStatus @default(open)
+  createdAt   DateTime     @default(now())
+  updatedAt   DateTime     @updatedAt
+}
+
+model Task {
+  id              String     @id @default(cuid())
+  storyId         String
+  story           Story      @relation(fields: [storyId], references: [id])
+  type            TaskType   @default(full_scene)
+  gapTargeted     String
+  promptText      String
+  targetWordCount Int
+  status          TaskStatus @default(assigned)
+  createdAt       DateTime   @default(now())
+
+  entries         Entry[]
+}
+
+model Entry {
+  id         String    @id @default(cuid())
+  storyId    String
+  story      Story     @relation(fields: [storyId], references: [id])
+  taskId     String
+  task       Task      @relation(fields: [taskId], references: [id])
+  dayNumber  Int
+  rawText    String
+  createdAt  DateTime  @default(now())
+
+  feedback   Feedback?
+}
+
+model Feedback {
+  id             String   @id @default(cuid())
+  entryId        String   @unique
+  entry          Entry    @relation(fields: [entryId], references: [id])
+  clarityNotes   Json     @default("[]")
+  craftQuestions Json     @default("[]")
+  forwardPrompt  String
+  createdAt      DateTime @default(now())
+}
