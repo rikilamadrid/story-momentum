@@ -55,28 +55,28 @@ export default function OnboardingPage() {
 
   return (
     <main className="mx-auto flex min-h-screen max-w-xl flex-col justify-center px-6 py-12">
-      <h1 className="mb-2 text-2xl font-semibold text-neutral-900 dark:text-neutral-100">
+      <h1 className="mb-2 font-display text-3xl font-semibold text-ink">
         What&apos;s your story about?
       </h1>
-      <p className="mb-8 text-sm text-neutral-500 dark:text-neutral-400">
+      <p className="mb-8 text-sm text-muted">
         Give a rough premise — a sentence or two is enough. You&apos;ll refine it as you write.
       </p>
 
       {error && <p className="mb-4 text-sm text-red-600">{error}</p>}
 
       {step === "premise" && (
-        <div className="space-y-4">
+        <div className="space-y-4 motion-fade-in">
           <textarea
             value={premise}
             onChange={(e) => setPremise(e.target.value)}
             rows={4}
             placeholder="A retired detective is pulled back for one last case that turns out to be personal..."
-            className="w-full rounded-xl border border-black/10 bg-white p-4 text-neutral-900 focus:outline-none focus:ring-2 focus:ring-indigo-400 dark:border-white/10 dark:bg-neutral-900 dark:text-neutral-100"
+            className="w-full rounded-card border border-border bg-surface p-4 text-ink focus:outline-none focus:ring-2 focus:ring-accent"
           />
           <button
             onClick={handlePremiseSubmit}
             disabled={!premise.trim()}
-            className="rounded-xl bg-neutral-900 px-5 py-2.5 text-sm font-medium text-white disabled:opacity-40 dark:bg-white dark:text-neutral-900"
+            className="motion-submit rounded-card bg-accent px-5 py-2.5 text-sm font-medium text-accent-foreground disabled:opacity-40"
           >
             Continue
           </button>
@@ -84,12 +84,10 @@ export default function OnboardingPage() {
       )}
 
       {step === "questions" && (
-        <div className="space-y-6">
+        <div className="space-y-6 motion-fade-in">
           {questions.map((q, i) => (
             <div key={i}>
-              <label className="mb-1.5 block text-sm text-neutral-700 dark:text-neutral-300">
-                {q}
-              </label>
+              <label className="mb-1.5 block text-sm text-ink">{q}</label>
               <input
                 value={answers[i]}
                 onChange={(e) => {
@@ -97,22 +95,20 @@ export default function OnboardingPage() {
                   next[i] = e.target.value;
                   setAnswers(next);
                 }}
-                className="w-full rounded-xl border border-black/10 bg-white p-3 text-neutral-900 focus:outline-none focus:ring-2 focus:ring-indigo-400 dark:border-white/10 dark:bg-neutral-900 dark:text-neutral-100"
+                className="w-full rounded-card border border-border bg-surface p-3 text-ink focus:outline-none focus:ring-2 focus:ring-accent"
               />
             </div>
           ))}
           <button
             onClick={handleAnswersSubmit}
-            className="rounded-xl bg-neutral-900 px-5 py-2.5 text-sm font-medium text-white dark:bg-white dark:text-neutral-900"
+            className="motion-submit rounded-card bg-accent px-5 py-2.5 text-sm font-medium text-accent-foreground"
           >
             Start writing
           </button>
         </div>
       )}
 
-      {step === "loading" && (
-        <p className="text-sm text-neutral-500 dark:text-neutral-400">Thinking...</p>
-      )}
+      {step === "loading" && <p className="text-sm text-muted">Thinking...</p>}
     </main>
   );
 }

@@ -95,7 +95,7 @@ export default function WritePage() {
   if (loading) {
     return (
       <main className="mx-auto max-w-2xl px-6 py-12">
-        <p className="text-sm text-neutral-500">Loading...</p>
+        <p className="text-sm text-muted">Loading...</p>
       </main>
     );
   }
@@ -103,12 +103,10 @@ export default function WritePage() {
   if (!storyId) {
     return (
       <main className="mx-auto max-w-2xl px-6 py-12 text-center">
-        <p className="mb-4 text-neutral-600 dark:text-neutral-400">
-          You don&apos;t have a story yet.
-        </p>
+        <p className="mb-4 text-muted">You don&apos;t have a story yet.</p>
         <Link
           href="/onboarding"
-          className="rounded-xl bg-neutral-900 px-5 py-2.5 text-sm font-medium text-white dark:bg-white dark:text-neutral-900"
+          className="rounded-card bg-accent px-5 py-2.5 text-sm font-medium text-accent-foreground"
         >
           Start a story
         </Link>
@@ -119,14 +117,11 @@ export default function WritePage() {
   return (
     <main className="mx-auto max-w-2xl px-6 py-12">
       <div className="mb-6 flex items-center justify-between">
-        <Link href="/" className="text-sm text-neutral-500 hover:underline">
+        <Link href="/" className="text-sm text-muted hover:underline">
           ← Dashboard
         </Link>
         {!feedback && task?.type === "full_scene" && (
-          <button
-            onClick={requestMicroTask}
-            className="text-sm text-neutral-500 hover:underline"
-          >
+          <button onClick={requestMicroTask} className="text-sm text-muted hover:underline">
             Too much today? Give me a quick task instead
           </button>
         )}
@@ -134,13 +129,15 @@ export default function WritePage() {
 
       {task && !feedback && (
         <div className="space-y-6">
-          <TaskCard task={task} />
+          <div className="motion-card-in">
+            <TaskCard task={task} />
+          </div>
           <Editor value={text} onChange={setText} placeholder="Write here..." />
           {error && <p className="text-sm text-red-600">{error}</p>}
           <button
             onClick={handleSubmit}
             disabled={submitting || !text.trim()}
-            className="rounded-xl bg-neutral-900 px-5 py-2.5 text-sm font-medium text-white disabled:opacity-40 dark:bg-white dark:text-neutral-900"
+            className="motion-submit rounded-card bg-accent px-5 py-2.5 text-sm font-medium text-accent-foreground disabled:opacity-40"
           >
             {submitting ? "Reviewing..." : "Submit"}
           </button>
@@ -148,16 +145,16 @@ export default function WritePage() {
       )}
 
       {feedback && (
-        <div className="space-y-6">
-          <div className="rounded-2xl border border-black/10 bg-white p-6 dark:border-white/10 dark:bg-neutral-900">
-            <h2 className="mb-4 text-sm font-semibold uppercase tracking-wide text-neutral-500 dark:text-neutral-400">
+        <div className="motion-fade-in space-y-6">
+          <div className="rounded-card border border-border bg-surface p-6 shadow-card">
+            <h2 className="mb-4 text-sm font-semibold uppercase tracking-wide text-muted">
               Feedback
             </h2>
 
             {feedback.clarityNotes.length > 0 && (
               <div className="mb-4">
-                <h3 className="mb-1 text-xs font-medium text-neutral-400">Clarity</h3>
-                <ul className="list-inside list-disc space-y-1 text-sm text-neutral-700 dark:text-neutral-300">
+                <h3 className="mb-1 text-xs font-medium text-muted">Clarity</h3>
+                <ul className="list-inside list-disc space-y-1 text-sm text-ink">
                   {feedback.clarityNotes.map((note, i) => (
                     <li key={i}>{note}</li>
                   ))}
@@ -166,8 +163,8 @@ export default function WritePage() {
             )}
 
             <div className="mb-4">
-              <h3 className="mb-1 text-xs font-medium text-neutral-400">Craft questions</h3>
-              <ul className="list-inside list-disc space-y-1 text-sm text-neutral-700 dark:text-neutral-300">
+              <h3 className="mb-1 text-xs font-medium text-muted">Craft questions</h3>
+              <ul className="list-inside list-disc space-y-1 text-sm text-ink">
                 {feedback.craftQuestions.map((q, i) => (
                   <li key={i}>{q}</li>
                 ))}
@@ -175,16 +172,14 @@ export default function WritePage() {
             </div>
 
             <div>
-              <h3 className="mb-1 text-xs font-medium text-neutral-400">For next time</h3>
-              <p className="text-sm text-neutral-700 dark:text-neutral-300">
-                {feedback.forwardPrompt}
-              </p>
+              <h3 className="mb-1 text-xs font-medium text-muted">For next time</h3>
+              <p className="text-sm text-ink">{feedback.forwardPrompt}</p>
             </div>
           </div>
 
           <Link
             href="/"
-            className="inline-block rounded-xl bg-neutral-900 px-5 py-2.5 text-sm font-medium text-white dark:bg-white dark:text-neutral-900"
+            className="inline-block rounded-card bg-accent px-5 py-2.5 text-sm font-medium text-accent-foreground"
           >
             Back to dashboard
           </Link>

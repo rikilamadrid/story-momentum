@@ -20,7 +20,7 @@ export default function StoryPage() {
   if (loading) {
     return (
       <main className="mx-auto max-w-2xl px-6 py-12">
-        <p className="text-sm text-neutral-500">Loading...</p>
+        <p className="text-sm text-muted">Loading...</p>
       </main>
     );
   }
@@ -28,10 +28,10 @@ export default function StoryPage() {
   if (!story) {
     return (
       <main className="mx-auto max-w-2xl px-6 py-12 text-center">
-        <p className="mb-4 text-neutral-600 dark:text-neutral-400">No story yet.</p>
+        <p className="mb-4 text-muted">No story yet.</p>
         <Link
           href="/onboarding"
-          className="rounded-xl bg-neutral-900 px-5 py-2.5 text-sm font-medium text-white dark:bg-white dark:text-neutral-900"
+          className="rounded-card bg-accent px-5 py-2.5 text-sm font-medium text-accent-foreground"
         >
           Start a story
         </Link>
@@ -41,13 +41,13 @@ export default function StoryPage() {
 
   return (
     <main className="mx-auto max-w-2xl px-6 py-12">
-      <Link href="/" className="mb-6 inline-block text-sm text-neutral-500 hover:underline">
+      <Link href="/" className="mb-6 inline-block text-sm text-muted hover:underline">
         ← Dashboard
       </Link>
-      <h1 className="mb-1 text-2xl font-semibold text-neutral-900 dark:text-neutral-100">
+      <h1 className="mb-1 font-display text-3xl font-semibold text-ink">
         What the app understands about your story
       </h1>
-      <p className="mb-8 text-sm text-neutral-500 dark:text-neutral-400">{story.premise}</p>
+      <p className="mb-8 text-sm text-muted">{story.premise}</p>
       <StoryStateView characters={story.characters} threads={story.threads} />
     </main>
   );

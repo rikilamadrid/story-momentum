@@ -12,15 +12,15 @@ export function Editor({
   const wordCount = value.trim().length === 0 ? 0 : value.trim().split(/\s+/).length;
 
   return (
-    <div className="rounded-2xl border border-black/10 bg-white dark:border-white/10 dark:bg-neutral-900">
+    <div className="rounded-card border border-border bg-surface">
       <textarea
         value={value}
         onChange={(e) => onChange(e.target.value)}
         placeholder={placeholder ?? "Start writing..."}
         rows={16}
-        className="w-full resize-none bg-transparent p-6 text-base leading-relaxed text-neutral-900 placeholder:text-neutral-400 focus:outline-none dark:text-neutral-100"
+        className="w-full resize-none bg-transparent p-6 text-base leading-relaxed text-ink placeholder:text-muted focus:outline-none"
       />
-      <div className="border-t border-black/5 px-6 py-2 text-right text-xs text-neutral-400 dark:border-white/5 dark:text-neutral-500">
+      <div className="border-t border-border px-6 py-2 text-right text-xs text-muted">
         {wordCount} words
       </div>
     </div>
