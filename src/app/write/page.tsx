@@ -27,6 +27,7 @@ export default function WritePage() {
   const [submitting, setSubmitting] = useState(false);
   const [feedback, setFeedback] = useState<Feedback | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [justSubmitted, setJustSubmitted] = useState(false);
 
   useEffect(() => {
     async function init() {
@@ -85,6 +86,8 @@ export default function WritePage() {
       if (!res.ok) throw new Error("Submit failed");
       const data = await res.json();
       setFeedback(data.entry.feedback);
+      setJustSubmitted(true);
+      setTimeout(() => setJustSubmitted(false), 1400);
     } catch {
       setError("Something went wrong submitting your entry. Try again.");
     } finally {
@@ -137,15 +140,27 @@ export default function WritePage() {
           <button
             onClick={handleSubmit}
             disabled={submitting || !text.trim()}
-            className="motion-submit rounded-card bg-accent px-5 py-2.5 text-sm font-medium text-accent-foreground disabled:opacity-40"
+            className="motion-submit flex items-center gap-2 rounded-card bg-accent px-5 py-2.5 text-sm font-medium text-accent-foreground disabled:opacity-40"
           >
-            {submitting ? "Reviewing..." : "Submit"}
+            {submitting && <span className="motion-spinner" aria-hidden="true" />}
+            <span role="status" aria-live="polite">
+              {submitting ? "Reviewing your draft..." : "Submit"}
+            </span>
           </button>
         </div>
       )}
 
       {feedback && (
         <div className="motion-fade-in space-y-6">
+          {justSubmitted && (
+            <p
+              className="motion-success text-sm font-medium text-accent"
+              role="status"
+              aria-live="polite"
+            >
+              Entry saved — here&apos;s your feedback.
+            </p>
+          )}
           <div className="rounded-card border border-border bg-surface p-6 shadow-card">
             <h2 className="mb-4 text-sm font-semibold uppercase tracking-wide text-muted">
               Feedback
