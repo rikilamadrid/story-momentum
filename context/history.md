@@ -30,6 +30,27 @@ what is active now, and summarize shipped work here after it lands.
   to add per-user accounts and private stories before the link is shared
   widely.
 
+### 2026-07-10 — V2 Visual Refresh (`feature/v2-visual-refresh`)
+
+- Replaced the default-Tailwind look with a warm, cohesive token system:
+  `globals.css` now defines light/dark `--color-bg`, `--color-surface`,
+  `--color-ink`, `--color-muted`, `--color-accent`, `--color-accent-foreground`,
+  `--color-border`, `--radius-card`, `--shadow-card`, plus dedicated
+  `--status-open/resolved/dormant` tokens so `StoryStateView.tsx` thread
+  badges keep distinct hues without raw palette classes.
+- Added Cormorant Garamond as a `next/font/google` display font, applied
+  only to page-level `<h1>`/`<h2>` across `/`, `/onboarding`, `/write`,
+  `/story`; body/UI text stays on Geist Sans.
+- Added three reduced-motion-aware transitions (task card entrance, submit
+  button state, feedback panel reveal) — pure CSS, no new dependencies.
+- Every `neutral-*`/`indigo-*`/`orange-*`/`amber-*`/`emerald-*` utility in
+  the touched pages/components was replaced with the new tokens; no
+  component prop signatures changed.
+- Verified with `npm run lint` / `npm run build` (both clean aside from
+  pre-existing unrelated errors) and manual QA via Playwright screenshots
+  of all four routes in light, dark, and mobile (375px) viewports against
+  the live dev server with real story data.
+
 ## Notes
 
 - Keep entries concise but useful.
