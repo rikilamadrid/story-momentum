@@ -5,6 +5,33 @@ what is active now, and summarize shipped work here after it lands.
 
 ## Completed work
 
+### 2026-07-11 — Micro-Motion & Feedback States Polish (`feature/v2-micro-motion-feedback-states`)
+
+- Onboarding's two async waits now have distinct, honest copy —
+  "Generating your story questions..." for `POST /api/onboarding/questions`
+  and "Setting up your story..." for `POST /api/onboarding` — each paired
+  with a new CSS-only spinner (`.motion-spinner`, `globals.css`), wrapped in
+  `role="status" aria-live="polite"` so screen readers get an equivalent
+  signal.
+- `/write`'s submit button shows the same spinner alongside "Reviewing your
+  draft..." instead of just swapping button text.
+- Added a brief, non-gamified success acknowledgment ("Entry saved —
+  here's your feedback.") that fades in and back out (`.motion-success`,
+  1400ms, matched by a `setTimeout` unmount) just above the feedback panel
+  on successful submit.
+- Reused the transition tokens/utilities from the already-landed V2 Visual
+  Refresh (`.motion-fade-in`, `.motion-card-in`, `.motion-submit`) rather
+  than defining a parallel set; all new motion added to the existing
+  `prefers-reduced-motion: reduce` block.
+- Error states were left untouched by design — verified via Playwright
+  against the real dev server that a failed submit surfaces the error
+  message in ~54ms with no animation delay and the draft `textarea` value
+  preserved exactly.
+- `npm run lint` / `npm run build` pass; the 17 pre-existing lint errors
+  (`.claude/skills/**` require-imports, `src/app/story/page.tsx` `any`
+  usage) were confirmed present on `main` before this branch via `git
+  stash` comparison, same as prior features.
+
 ### 2026-07-10 — Story Progress Dashboard (`feature/v2-story-progress-dashboard`)
 
 - `GET /api/stories/current` now selects only the entry fields the dashboard
